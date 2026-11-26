@@ -1,3 +1,5 @@
+import { mountSettingsAd } from './settings-ad.js'
+import { mountBusyTimes } from './busy-times-renderer.js'
 import VersionChecker from './utils/versionChecker.js'
 import { setSameWidths } from './utils/sameWidths.js'
 import HtmlTranslate from './utils/htmlTranslate.js'
@@ -342,3 +344,9 @@ window.onload = async (e) => {
     return microbreakInterval * (breakInterval + 1)
   }
 }
+
+const stopAds = mountSettingsAd(document.querySelector('.kx-settings-ad'), window.kxSettingsAds)
+window.addEventListener('pagehide', () => stopAds?.(), { once: true })
+mountBusyTimes(window.kxBusyTimes).catch(() => {
+  document.querySelector('#kx-busy-times [role="status"]').textContent = '暂时无法读取本地时段。'
+})

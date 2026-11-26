@@ -1,7 +1,7 @@
 {
-  "name": "Stretchly",
-  "version": "1.22.1",
-  "description": "The break time reminder app",
+  "name": "kx-breaktime",
+  "version": "0.1.0",
+  "description": "K-x歇刻，本地休息提醒",
   "main": "app/main.js",
   "type": "module",
   "scripts": {
@@ -21,7 +21,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hovancik/stretchly.git"
+    "url": "git+https://github.com/oxho/kx-breaktime.git"
   },
   "keywords": [
     "Stretchly",
@@ -32,12 +32,12 @@
   "author": "Jan Hovancik <jan@hovancik.net>",
   "license": "BSD-2-Clause",
   "bugs": {
-    "url": "https://github.com/hovancik/stretchly/issues"
+    "url": "https://github.com/oxho/kx-breaktime/issues"
   },
-  "homepage": "https://hovancik.net/stretchly",
+  "homepage": "https://github.com/oxho/kx-breaktime",
   "build": {
-    "appId": "net.hovancik.stretchly",
-    "productName": "Stretchly",
+    "appId": "studio.kaizhi.kx-breaktime",
+    "productName": "K-x歇刻",
     "dmg": {
       "icon": "build/icon.icns",
       "iconSize": 128,
@@ -69,7 +69,9 @@
       "extendInfo": {
         "LSBackgroundOnly": 1,
         "LSUIElement": 1
-      }
+      },
+      "icon": "build/icon.icns",
+      "artifactName": "KxBreaktime-${version}-${arch}.${ext}"
     },
     "linux": {
       "category": "Utility",
@@ -95,26 +97,33 @@
       "publisher": "CN=35004EDA-CCDD-4304-A014-784D754E043F",
       "publisherDisplayName": "Jan Hovancik",
       "applicationId": "Stretchly",
-      "displayName": "Stretchly"
+      "displayName": "K-x歇刻"
     },
     "win": {
       "target": [
-        "nsis",
-        "7z",
-        "appx",
-        "portable"
+        "nsis"
       ],
       "asarUnpack": [
         "node_modules/windows-notification-state/**",
         "node_modules/macos-notification-state/**"
-      ]
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "KxBreaktime-${version}-${arch}-Setup.${ext}"
     },
     "portable": {
       "artifactName": "${productName} Portable ${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh",
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": false,
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ]
     },
     "nsisWeb": {
       "oneClick": false,

@@ -1,3 +1,11 @@
+# K-x歇刻
+
+## 0.1.0
+
+- 更换应用图标和休息窗口配色，默认简体中文。
+- 在设置中增加本地时段表。休息提醒遇到会议或课程时顺延。
+- 设置窗口底部支持自营推广卡片。停用上游账号同步。
+
 # Change Log
 All notable changes to this project will be documented in this file.
 

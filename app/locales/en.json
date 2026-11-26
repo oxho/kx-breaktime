@@ -1,6 +1,6 @@
 {
   "main": {
-    "toolTipHeader": "Stretchly - The break time reminder app",
+    "toolTipHeader": "K-x歇刻 - The break time reminder app",
     "microbreakIn": "Mini break in $t(utils.seconds, {'count': {{seconds}} })",
     "breakIn": "Long break in $t(utils.seconds, {'count': {{seconds}} })",
     "resumingBreaks": "Resuming breaks",
@@ -16,7 +16,7 @@
     "untilMorning": "Until morning",
     "indefinitely": "Indefinitely",
     "resetBreaks": "Reset breaks",
-    "quitStretchly": "Quit Stretchly",
+    "quitStretchly": "Quit K-x歇刻",
     "restoreDefaults": "Restore defaults",
     "warning": "This will restore app defaults and all your settings will be lost.",
     "continue": "Continue",
@@ -32,16 +32,16 @@
     "finish": "Finish this break"
   },
   "preferences": {
-    "title": "Stretchly Preferences",
+    "title": "K-x歇刻 Preferences",
     "nav": {
       "settings": "Settings",
       "schedule": "Schedule",
       "theme": "Theme",
       "about": "About",
-      "heart": "Love Stretchly"
+      "heart": "Love K-x歇刻"
     },
     "settings": {
-      "openAtLogin": "Start Stretchly automatically when logging in",
+      "openAtLogin": "Start K-x歇刻 automatically when logging in",
       "showBreaksIn": "Shows breaks in:",
       "window": "Window",
       "fullscreen": "Full screen",
@@ -100,7 +100,7 @@
       "version": "Version ",
       "latestVersion": "Latest version ",
       "checkNewVersion": "Automatically check for app updates",
-      "learnMore": "To learn more about Stretchly features, view a tutorial, download the latest version or contact us for support, ",
+      "learnMore": "To learn more about K-x歇刻 features, view a tutorial, download the latest version or contact us for support, ",
       "ourWebsite": "visit our website",
       "dot": ".",
       "developedBy": "Developed by",
@@ -108,9 +108,9 @@
       "designedBy": "Icon and UI design by Colin Shanley"
     },
     "heart": {
-      "loveStretchly": "Love your Stretchly?",
+      "loveStretchly": "Love your K-x歇刻?",
       "desc1": "Taking regular breaks when using a computer is scientifically proven to be important for your physical and mental well-being.",
-      "desc2": "Stretchly is free. But you can lend your support by donating and help us continue to improve Stretchly and release other free software.",
+      "desc2": "K-x歇刻 is free. But you can lend your support by donating and help us continue to improve K-x歇刻 and release other free software.",
       "becomeContributor": "Become a contributor",
       "alreadyContributor": "I'm already a contributor",
       "authenticateUsing": "Authenticate using:",
@@ -173,7 +173,7 @@
     "primary": "Primary monitor",
     "cursor": "Follow cursor",
     "showTrayIcon": "Show tray icon",
-    "toShowTrayIcon": "Show Stretchly icon in tray",
+    "toShowTrayIcon": "Show K-x歇刻 icon in tray",
     "currentTimeInBreaks": "Current time",
     "showCurrentTimeInBreaks": "Show current local time in break window"
   },
@@ -198,7 +198,7 @@
     "newVersionAvailable": "New version is available!"
   },
   "welcome": {
-    "title": "Welcome to Stretchly",
+    "title": "Welcome to K-x歇刻",
     "breakTimeReminderApp": "The break time reminder app",
     "viewTutorial": "View Tutorial",
     "openPreferences": "Open Preferences",

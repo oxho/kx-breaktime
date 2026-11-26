@@ -1,6 +1,5 @@
 import defaultBreakIdeas from './defaultBreakIdeas.js'
 import defaultMicrobreakIdeas from './defaultMicrobreakIdeas.js'
-import { insideFlatpak, insideWindowsStore, insideSnap, insideWindowsPortable } from './utils.js'
 
 export default {
   microbreakDuration: 20000,
@@ -24,8 +23,8 @@ export default {
   microbreakPostponableDurationPercent: 30,
   breakPostponesLimit: 1,
   breakPostponableDurationPercent: 30,
-  mainColor: '#478484',
-  miniBreakColor: '#478484',
+  mainColor: '#643e61',
+  miniBreakColor: '#643e61',
   transparentMode: false,
   blurredBackground: false,
   opacity: 0.9,
@@ -39,7 +38,7 @@ export default {
   naturalBreaksCheckInterval: 2000,
   allScreens: true,
   useIdeasFromSettings: false,
-  language: 'en',
+  language: 'zh-CN',
   notifyNewVersion: true,
   isFirstRun: true,
   posLatitude: 0.0,
@@ -55,7 +54,7 @@ export default {
   endBreakShortcut: 'CmdOrCtrl+X',
   breakWindowWidth: 0.85,
   breakWindowHeight: 0.85,
-  checkNewVersion: true,
+  checkNewVersion: false,
   breakIdeas: defaultBreakIdeas,
   microbreakIdeas: defaultMicrobreakIdeas,
   showBreaksAsRegularWindows: false,
@@ -79,7 +78,7 @@ export default {
   resetBreaksShortcut: '',
   showTrayMenuInStrictMode: false,
   customPreferencesMessage: '',
-  disableAppUpdateFeatures: insideFlatpak() || insideWindowsStore() || insideSnap() || insideWindowsPortable(),
+  disableAppUpdateFeatures: true,
   hidePreferencesFileLocation: false,
   hideStrictModePreferences: false,
   miniBreakManualFinish: false,

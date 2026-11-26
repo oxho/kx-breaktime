@@ -1,3 +1,4 @@
+import { busyDelay } from './utils/busyTimes.js'
 import Scheduler from './utils/scheduler.js'
 import EventEmitter from 'events'
 import NaturalBreaksManager from './utils/naturalBreaksManager.js'
@@ -110,6 +111,19 @@ class BreaksPlanner extends EventEmitter {
     })
   }
 
+  emitWhenFree (eventName) {
+    const prefix = eventName.startsWith('startMicrobreak') ? 'microbreak' : 'break'
+    const lead = eventName.endsWith('Notification') ? this.settings.get(`${prefix}NotificationInterval`) : 0
+    const delay = busyDelay(this.settings.get('kxBusyTimes'), Date.now(), lead)
+    if (!delay) {
+      this.emit(eventName)
+      return
+    }
+    this.scheduler = new Scheduler(() => this.emitWhenFree(eventName), delay, eventName)
+    this.scheduler.plan()
+    this.emit('updateToolTip')
+  }
+
   nextBreak () {
     this.postponesNumber = 0
     if (this.scheduler) this.scheduler.cancel()
@@ -122,30 +136,30 @@ class BreaksPlanner extends EventEmitter {
     const microbreakNotificationInterval = this.settings.get('microbreakNotificationInterval')
     if (!shouldBreak && shouldMicrobreak) {
       if (microbreakNotification) {
-        this.scheduler = new Scheduler(() => this.emit('startMicrobreakNotification'), interval - microbreakNotificationInterval, 'startMicrobreakNotification')
+        this.scheduler = new Scheduler(() => this.emitWhenFree('startMicrobreakNotification'), interval - microbreakNotificationInterval, 'startMicrobreakNotification')
       } else {
-        this.scheduler = new Scheduler(() => this.emit('startMicrobreak'), interval, 'startMicrobreak')
+        this.scheduler = new Scheduler(() => this.emitWhenFree('startMicrobreak'), interval, 'startMicrobreak')
       }
     } else if (shouldBreak && !shouldMicrobreak) {
       if (breakNotification) {
-        this.scheduler = new Scheduler(() => this.emit('startBreakNotification'), interval * (this.settings.get('breakInterval') + 1) - breakNotificationInterval, 'startBreakNotification')
+        this.scheduler = new Scheduler(() => this.emitWhenFree('startBreakNotification'), interval * (this.settings.get('breakInterval') + 1) - breakNotificationInterval, 'startBreakNotification')
       } else {
-        this.scheduler = new Scheduler(() => this.emit('startBreak'), interval * (this.settings.get('breakInterval') + 1), 'startBreak')
+        this.scheduler = new Scheduler(() => this.emitWhenFree('startBreak'), interval * (this.settings.get('breakInterval') + 1), 'startBreak')
       }
     } else if (shouldBreak && shouldMicrobreak) {
       this.breakNumber = this.breakNumber + 1
       const breakInterval = this.settings.get('breakInterval') + 1
       if (this.breakNumber % breakInterval === 0) {
         if (breakNotification) {
-          this.scheduler = new Scheduler(() => this.emit('startBreakNotification'), interval - breakNotificationInterval, 'startBreakNotification')
+          this.scheduler = new Scheduler(() => this.emitWhenFree('startBreakNotification'), interval - breakNotificationInterval, 'startBreakNotification')
         } else {
-          this.scheduler = new Scheduler(() => this.emit('startBreak'), interval, 'startBreak')
+          this.scheduler = new Scheduler(() => this.emitWhenFree('startBreak'), interval, 'startBreak')
         }
       } else {
         if (microbreakNotification) {
-          this.scheduler = new Scheduler(() => this.emit('startMicrobreakNotification'), interval - microbreakNotificationInterval, 'startMicrobreakNotification')
+          this.scheduler = new Scheduler(() => this.emitWhenFree('startMicrobreakNotification'), interval - microbreakNotificationInterval, 'startMicrobreakNotification')
         } else {
-          this.scheduler = new Scheduler(() => this.emit('startMicrobreak'), interval, 'startMicrobreak')
+          this.scheduler = new Scheduler(() => this.emitWhenFree('startMicrobreak'), interval, 'startMicrobreak')
         }
       }
     }
@@ -157,7 +171,7 @@ class BreaksPlanner extends EventEmitter {
     const scheduledBreakType = this._scheduledBreakType
     const breakNotificationInterval = this.settings.get(`${scheduledBreakType}NotificationInterval`)
     const eventName = `start${scheduledBreakType.charAt(0).toUpperCase() + scheduledBreakType.slice(1)}`
-    this.scheduler = new Scheduler(() => this.emit(eventName), breakNotificationInterval, eventName)
+    this.scheduler = new Scheduler(() => this.emitWhenFree(eventName), breakNotificationInterval, eventName)
     this.scheduler.plan()
   }
 
@@ -174,7 +188,7 @@ class BreaksPlanner extends EventEmitter {
       postponeTime = this.settings.get(`${scheduledBreakType}PostponeTime`)
       eventName = `start${scheduledBreakType.charAt(0).toUpperCase() + scheduledBreakType.slice(1)}`
     }
-    this.scheduler = new Scheduler(() => this.emit(eventName), postponeTime, eventName)
+    this.scheduler = new Scheduler(() => this.emitWhenFree(eventName), postponeTime, eventName)
     this.scheduler.plan()
     this.emit('updateToolTip')
   }

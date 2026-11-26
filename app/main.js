@@ -23,6 +23,8 @@ import {
 import IdeasLoader from './utils/ideasLoader.js'
 import BreaksPlanner from './breaksPlanner.js'
 import AppIcon from './utils/appIcon.js'
+import { normalizeBusyTimes } from './utils/busyTimes.js'
+import studioAds from './studio-ads.cjs'
 import { UntilMorning } from './utils/untilMorning.js'
 import AutostartManager from './utils/autostartManager.js'
 import Command from './utils/commands.js'
@@ -43,14 +45,14 @@ process.on('uncaughtException', (err, _) => {
   handlingUncaughtException = true
   const dialogOpts = {
     type: 'error',
-    title: 'Stretchly',
-    message: 'An error occurred while running Stretchly and it will now quit. To report the issue, click Report.',
-    buttons: ['Report', 'OK']
+    title: 'K-x歇刻',
+    message: 'K-x歇刻遇到错误，将关闭。需要反馈时请点击「反馈问题」。',
+    buttons: ['反馈问题', '确定']
   }
   dialog.showMessageBox(dialogOpts).then(async (returnValue) => {
     if (returnValue.response === 0) {
       try {
-        await shell.openExternal('https://github.com/hovancik/stretchly/issues')
+        await shell.openExternal('https://github.com/oxho/kx-breaktime/issues')
       } catch (error) {
         log.error(error)
       }
@@ -79,10 +81,22 @@ let processWin = null
 let microbreakWins = null
 let breakWins = null
 let preferencesWin = null
+studioAds.registerStudioAds({ appId: '487bbe84f2c4', version: app.getVersion(), getSettingsWindow: () => preferencesWin })
+
+function isPreferencesFrame (event) {
+  const contents = preferencesWin?.webContents
+  return event.sender === contents && event.senderFrame === contents.mainFrame
+}
+
+ipcMain.handle('kx-busy-times:load', event => isPreferencesFrame(event) ? settings.get('kxBusyTimes', []) : [])
+ipcMain.handle('kx-busy-times:save', (event, rows) => {
+  if (!isPreferencesFrame(event)) throw new Error('请在设置中编辑时段。')
+  const next = normalizeBusyTimes(rows)
+  settings.set('kxBusyTimes', next)
+  return next
+})
 let welcomeWin = null
 let contributorPreferencesWin = null
-let syncPreferencesWin = null
-let myStretchlyWin = null
 let settings
 let pausedForSuspendOrLock = false
 let nextIdea = null
@@ -106,7 +120,7 @@ log.initialize({ preload: true })
 // Match the appId the installer stamps onto the shortcut so notifications show Stretchly.
 // Skip the Store build (OS-assigned AUMID) and unpackaged dev runs.
 if (process.platform === 'win32' && !insideWindowsStore() && app.isPackaged) {
-  app.setAppUserModelId('net.hovancik.stretchly')
+  app.setAppUserModelId('studio.kaizhi.kx-breaktime')
 }
 
 const global = {
@@ -580,17 +594,17 @@ function trayIconPath () {
     percentage: breakPlanner.progressPercentage,
     reference: breakPlanner.scheduler.reference
   }
+  if (params.trayIconStyle === 'default' && !params.monochrome) {
+    const file = params.paused ? 'kx-breaktime-paused.png' : 'kx-breaktime-32.png'
+    return join(__dirname, 'images', 'app-icons', file)
+  }
   const trayIconFileName = new AppIcon(params).trayIconFileName
   const pathToTrayIcon = join(__dirname, '/images/app-icons/', trayIconFileName)
   return pathToTrayIcon
 }
 
 function windowIconPath () {
-  const params = {
-    darkMode: nativeTheme.shouldUseDarkColors
-  }
-  const windowIconFileName = new AppIcon(params).windowIconFileName
-  return join(__dirname, '/images/app-icons', windowIconFileName)
+  return join(__dirname, 'images', 'app-icons', 'kx-breaktime.png')
 }
 
 function startProcessWin () {
@@ -603,6 +617,7 @@ function startProcessWin () {
   processWin = new BrowserWindow({
     show: false,
     autoHideMenuBar: true,
+    title: 'K-x歇刻',
     backgroundThrottling: false,
     webPreferences: {
       preload: join(__dirname, './process-preload.mjs'),
@@ -625,6 +640,7 @@ function createWelcomeWindow (isAppStart = true) {
       height: 750,
       show: false,
       autoHideMenuBar: true,
+      title: 'K-x歇刻',
       icon: windowIconPath(),
       backgroundColor: 'EDEDED',
       webPreferences: {
@@ -655,6 +671,7 @@ function createContributorSettingsWindow () {
     width: 735,
     show: false,
     autoHideMenuBar: true,
+    title: 'K-x歇刻',
     icon: windowIconPath(),
     backgroundColor: 'EDEDED',
     webPreferences: {
@@ -669,39 +686,6 @@ function createContributorSettingsWindow () {
   })
   contributorPreferencesWin.once('closed', () => {
     contributorPreferencesWin = null
-  })
-}
-
-function createSyncPreferencesWindow () {
-  if (syncPreferencesWin) {
-    syncPreferencesWin.show()
-    return
-  }
-
-  const syncPreferencesUrl = 'https://my.stretchly.net/app/v1/sync'
-  syncPreferencesWin = new BrowserWindow({
-    show: false,
-    autoHideMenuBar: true,
-    width: 1000,
-    height: 700,
-    icon: windowIconPath(),
-    x: displayManager.getDisplayX(),
-    y: displayManager.getDisplayY(),
-    backgroundColor: 'whitesmoke',
-    webPreferences: {
-      preload: join(__dirname, './electron-bridge.mjs'),
-      sandbox: false
-    }
-  })
-  syncPreferencesWin.webContents.loadURL(syncPreferencesUrl)
-
-  syncPreferencesWin.once('closed', () => {
-    syncPreferencesWin = null
-  })
-
-  syncPreferencesWin.once('ready-to-show', () => {
-    syncPreferencesWin.center()
-    syncPreferencesWin.show()
   })
 }
 
@@ -819,6 +803,7 @@ function startMicrobreak () {
       width: Math.floor(displayManager.getDisplayWidth(localDisplayId) * settings.get('breakWindowWidth')),
       height: Math.floor(displayManager.getDisplayHeight(localDisplayId) * settings.get('breakWindowHeight')),
       autoHideMenuBar: true,
+      title: 'K-x歇刻',
       icon: windowIconPath(),
       resizable: false,
       frame: showBreaksAsRegularWindows,
@@ -831,7 +816,6 @@ function startMicrobreak () {
       focusable: showBreaksAsRegularWindows,
       alwaysOnTop: !showBreaksAsRegularWindows,
       hasShadow: false,
-      title: 'Stretchly',
       titleBarStyle: process.platform === 'darwin' ? (showBreaksAsRegularWindows ? 'default' : 'hidden') : undefined,
       titleBarOverlay: process.platform === 'darwin' ? !showBreaksAsRegularWindows : undefined,
       webPreferences: {
@@ -988,6 +972,7 @@ function startBreak () {
       width: Math.floor(displayManager.getDisplayWidth(localDisplayId) * settings.get('breakWindowWidth')),
       height: Math.floor(displayManager.getDisplayHeight(localDisplayId) * settings.get('breakWindowHeight')),
       autoHideMenuBar: true,
+      title: 'K-x歇刻',
       icon: windowIconPath(),
       resizable: false,
       frame: showBreaksAsRegularWindows,
@@ -1000,7 +985,6 @@ function startBreak () {
       focusable: showBreaksAsRegularWindows,
       alwaysOnTop: !showBreaksAsRegularWindows,
       hasShadow: false,
-      title: 'Stretchly',
       titleBarStyle: process.platform === 'darwin' ? (showBreaksAsRegularWindows ? 'default' : 'hidden') : undefined,
       titleBarOverlay: process.platform === 'darwin' ? !showBreaksAsRegularWindows : undefined,
       webPreferences: {
@@ -1311,6 +1295,7 @@ function createPreferencesWindow () {
     .workAreaSize.height * 0.9
   preferencesWin = new BrowserWindow({
     autoHideMenuBar: true,
+    title: 'K-x歇刻',
     show: false,
     backgroundThrottling: false,
     icon: windowIconPath(),
@@ -1319,12 +1304,14 @@ function createPreferencesWindow () {
     maxHeight: Math.round(maxHeight),
     x: displayManager.getDisplayX(-1, 600),
     y: displayManager.getDisplayY(-1, 530),
-    backgroundColor: '#EDEDED',
+    backgroundColor: '#FAF3F0',
     webPreferences: {
       preload: join(__dirname, './preferences-preload.mjs'),
       sandbox: false
     }
   })
+  preferencesWin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  preferencesWin.webContents.on('will-navigate', event => event.preventDefault())
   preferencesWin.webContents.loadURL(modalPath)
   preferencesWin.once('ready-to-show', () => {
     preferencesWin.center()
@@ -1384,7 +1371,7 @@ function getTrayMenuTemplate () {
     trayMenu.push({
       label: i18next.t('main.downloadLatestVersion'),
       click: function () {
-        shell.openExternal('https://hovancik.net/stretchly/downloads')
+        shell.openExternal('https://github.com/oxho/kx-breaktime/releases')
       }
     }, {
       type: 'separator'
@@ -1515,11 +1502,6 @@ function getTrayMenuTemplate () {
       label: i18next.t('main.contributorPreferences'),
       click: function () {
         createContributorSettingsWindow()
-      }
-    }, {
-      label: i18next.t('main.syncPreferences'),
-      click: function () {
-        createSyncPreferencesWindow()
       }
     })
   }
@@ -1715,50 +1697,8 @@ ipcMain.on('open-contributor-preferences', function () {
   createContributorSettingsWindow()
 })
 
-ipcMain.on('open-contributor-auth', function (event, provider) {
-  if (myStretchlyWin) {
-    myStretchlyWin.show()
-    return
-  }
-  const myStretchlyUrl = `https://my.stretchly.net/app/v1?provider=${provider}`
-  myStretchlyWin = new BrowserWindow({
-    autoHideMenuBar: true,
-    show: false,
-    width: 1000,
-    height: 700,
-    icon: windowIconPath(),
-    x: displayManager.getDisplayX(),
-    y: displayManager.getDisplayY(),
-    backgroundColor: 'whitesmoke',
-    webPreferences: {
-      preload: join(__dirname, './electron-bridge.mjs'),
-      sandbox: false
-    }
-  })
-  myStretchlyWin.webContents.loadURL(myStretchlyUrl)
-
-  myStretchlyWin.once('closed', () => {
-    myStretchlyWin = null
-  })
-
-  myStretchlyWin.once('ready-to-show', () => {
-    myStretchlyWin.center()
-    myStretchlyWin.show()
-  })
-})
-
-ipcMain.on('open-sync-preferences', () => {
-  createSyncPreferencesWindow()
-})
-
 ipcMain.handle('current-settings', (event) => {
   return settings.store
-})
-
-ipcMain.handle('restore-remote-settings', (event, remoteSettings) => {
-  log.info('Stretchly: restoring remote settings')
-  settings.store = remoteSettings
-  initialize(false)
 })
 
 ipcMain.handle('i18next-translate', (event, key, options) => {

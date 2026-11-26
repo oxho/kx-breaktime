@@ -1,3 +1,9 @@
+# K-x歇刻
+
+K-x歇刻是基于 Stretchly 的桌面休息提醒应用。默认简体中文，可在设置的时段表中录入课程和会议。
+
+在相应系统使用 Node.js 24 执行 `npm ci`，再运行 `npm start` 或 `npm test`。用 `npm exec electron-builder -- --win nsis --x64 --publish never` 构建 Windows 安装包。用 `npm exec electron-builder -- --mac dmg --arm64 --publish never` 构建 Apple 芯片版，Intel 构建机使用 `--x64`。许可与功能差异见 [NOTICE.md](NOTICE.md)。
+
 # Stretchly [![Awesome Humane Tech](https://raw.githubusercontent.com/humanetech-community/awesome-humane-tech/main/humane-tech-badge.svg?sanitize=true)](https://github.com/humanetech-community/awesome-humane-tech) [![Build Status](https://travis-ci.org/hovancik/stretchly.svg?branch=master)](https://travis-ci.org/hovancik/stretchly) [![JavaScript Style Guide](https://img.shields.io/badge/code%20style-standard-brightgreen.svg)](http://standardjs.com/) [![codecov](https://codecov.io/gh/hovancik/stretchly/graph/badge.svg?token=eOjky4kr2j)](https://codecov.io/gh/hovancik/stretchly) [![Translation status](https://hosted.weblate.org/widgets/stretchly/-/stretchly/svg-badge.svg)](https://hosted.weblate.org/engage/stretchly/)
 
 <img src="stretchly_128x128.png" align="right" alt="Stretchly logo">

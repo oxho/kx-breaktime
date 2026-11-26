@@ -5,13 +5,14 @@
   <meta charset="UTF-8">
   <title data-i18next="preferences.title"></title>
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; connect-src https://api.github.com">
+    content="default-src 'self'; img-src 'self' data:; script-src 'self'; connect-src https://api.github.com">
   <meta http-equiv="X-Content-Security-Policy"
-    content="default-src 'self'; script-src 'self'; connect-src https://api.github.com">
+    content="default-src 'self'; img-src 'self' data:; script-src 'self'; connect-src https://api.github.com">
   <link rel="stylesheet" type="text/css" href="css/normalize.css">
   <link rel="stylesheet" type="text/css" href="css/commons.css">
   <link rel="stylesheet" type="text/css" href="css/color-scheme.css">
   <link rel="stylesheet" type="text/css" href="css/preferences.css">
+<link rel="stylesheet" href="./css/kx-brand.css">
 </head>
 
 <body>
@@ -40,7 +41,7 @@
         <span data-i18next="preferences.nav.about"></span>
       </div>
     </a>
-    <a href="#" data-section="heart">
+    <a href="#" data-section="heart" hidden>
       <div>
         <img src="images/preferences/heart.svg">
         <span data-i18next="preferences.nav.heart"></span>
@@ -276,6 +277,20 @@
       <input type="checkbox" value="breakStrictMode" id="enableStrictLong">
       <label data-i18next="preferences.schedule.enableStrictLong" for="enableStrictLong"></label>
     </div>
+    <section id="kx-busy-times">
+      <h2>避开会议和课程</h2>
+      <p>休息提醒撞上这些时段时，顺延到下一段空闲时间。</p>
+      <ul></ul>
+      <form>
+        <label>名称 <input type="text" name="title" required maxlength="60" placeholder="例如 例会"></label>
+        <label>开始 <input type="time" name="start" required></label>
+        <label>结束 <input type="time" name="end" required></label>
+        <label>重复 <select name="repeat"><option value="daily">每天</option><option value="weekdays">工作日</option><option value="once">单次</option></select></label>
+        <label hidden>日期 <input type="date" name="date" disabled></label>
+        <button type="submit">添加时段</button>
+      </form>
+      <p role="status" aria-live="polite"></p>
+    </section>
   </div>
   <div class="theme hidden">
     <div>
@@ -283,7 +298,7 @@
       </span>
     </div>
     <div class="appearance">
-      <input type="radio" value="#478484" name="mainColor" id="greenClouds">
+      <input type="radio" value="#643e61" name="mainColor" id="greenClouds">
       <label data-i18next="preferences.theme.greenClouds" for="greenClouds"></label>
     </div>
     <div class="appearance">
@@ -370,8 +385,8 @@
   <div class="about hidden">
     <div>
       <div>
-        <img src="images/stretchly.svg" data-has-dark-version alt="Stretchy logo">
-        <span>Stretchly</span>
+        <img src="images/app-icons/kx-breaktime.png" alt="K-x歇刻">
+        <span>K-x歇刻</span>
       </div>
       <span data-i18next="preferences.about.tagline"></span>
     </div>
@@ -389,7 +404,7 @@
       <img src="images/preferences/home.svg" data-has-dark-version alt="Home">
       <div>
         <span data-i18next="preferences.about.learnMore"></span>
-        <a data-i18next="preferences.about.ourWebsite" href="https://hovancik.net/stretchly/"></a>
+        <a data-i18next="preferences.about.ourWebsite" href="https://github.com/oxho/kx-breaktime"></a>
         <span data-i18next="preferences.about.dot"></span>
       </div>
     </div>
@@ -432,7 +447,7 @@
   </div>
   <div class="heart hidden">
     <div>
-      <img src="images/stretchly.svg" data-has-dark-version alt="Stretchy logo">
+      <img src="images/app-icons/kx-breaktime.png" alt="K-x歇刻">
     </div>
     <div>
       <span data-i18next="preferences.heart.loveStretchly"></span>
@@ -474,6 +489,7 @@
     </div>
     <div></div>
   </div>
+<aside class="kx-settings-ad" hidden></aside>
 </body>
 <script type="module" src="./preferences-renderer.js"></script>
 
